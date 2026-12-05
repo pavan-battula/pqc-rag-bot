@@ -17,12 +17,35 @@ def load_pdf(path):
         pages.append({"page": i + 1, "text": text})
     return pages
 
+def chunk_pages(pages, source, chunk_size=200, overlap=40):
+    chunks = []
+    for p in pages:
+        words = p["text"].split()
+        start = 0
+        while start < len(words):
+            piece = words[start:start + chunk_size]
+            chunks.append({
+                "id": f"{source}-p{p['page']}-c{len(chunks)}",
+                "text": " ".join(piece),
+                "source": source,
+                "page": p["page"],
+            })
+            if start + chunk_size >= len(words):
+                break                          # reached the end of this page
+            start += chunk_size - overlap      # move forward, keep 40 words overlap
+    return chunks
+
 
 if __name__ == "__main__":
     pages = load_pdf("data/raw/NIST.FIPS.203.pdf")
+    chunks = chunk_pages(pages, source="FIPS 203")
 
-    total_chars = sum(len(p["text"]) for p in pages)
-    print(f"Loaded {len(pages)} pages, {total_chars} characters total")
+    print(f"Pages: {len(pages)}")
+    print(f"Chunks: {len(chunks)}")
 
-    print("--- Page 10 (first 800 characters) ---")
-    print(pages[9]["text"][:800])
+    example = chunks[20]
+    print("--- Example chunk ---")
+    print(f"ID: {example['id']}")
+    print(f"Source: {example['source']}, page {example['page']}")
+    print(f"Words: {len(example['text'].split())}")
+    print(example["text"])
