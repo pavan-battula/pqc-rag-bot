@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets
+.env
+
+# Data and database (too big for GitHub)
+data/raw/*.pdf
+chroma_db/
+
+# Mac
+.DS_Store
