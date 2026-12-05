@@ -1,11 +1,19 @@
 from pypdf import PdfReader
 
+HEADER = "FIPS 203 MODULE-LATTICE-BASED KEY-ENCAPSULATION MECHANISM"
+
+
+def clean_text(text):
+    text = text.replace(HEADER, "")     # remove the repeated page header
+    text = " ".join(text.split())       # join broken lines, remove extra spaces
+    return text
+
 
 def load_pdf(path):
     reader = PdfReader(path)
     pages = []
     for i, page in enumerate(reader.pages):
-        text = page.extract_text() or ""
+        text = clean_text(page.extract_text() or "")   # <-- changed line
         pages.append({"page": i + 1, "text": text})
     return pages
 
