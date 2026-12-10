@@ -9,12 +9,13 @@ MODEL = "gemma3"
 
 def build_prompt(question, hits):
     context = ""
-    for i, h in enumerate(hits, start=1):
-        context += f"[{i}] ({h['source']}, page {h['page']})\n{h['text']}\n\n"
+    for h in hits:
+        context += f"--- {h['source']}, page {h['page']} ---\n{h['text']}\n\n"
 
     return f"""You answer questions about post-quantum cryptography using ONLY the context below.
-If the answer is not in the context, say: "I couldn't find that in the documents."
-After each fact, cite the source number in brackets, like [1] or [2].
+Only if the context contains NO relevant information, reply with exactly "I couldn't find that in the documents." and nothing else. Otherwise, never write that sentence."
+After each fact, cite the page it came from in this format: (FIPS 203, p. 44).
+Numbers in square brackets inside the context, like [4], are the document's own references. Never use them as citations.
 
 Context:
 {context}
