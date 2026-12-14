@@ -3,9 +3,10 @@ import sys
 import ollama
 
 from src.retrieve import retrieve
+from src.hybrid import hybrid_search
 
 MODEL = "gemma3"
-
+RETRIEVAL_MODE = "hybrid"   # "hybrid" or "semantic"
 
 def build_prompt(question, hits):
     context = ""
@@ -24,7 +25,10 @@ Answer:"""
 
 
 def answer(question, top_k=3):
-    hits = retrieve(question, top_k)
+    if RETRIEVAL_MODE == "hybrid":
+        hits = hybrid_search(question, top_k)
+    else:
+        hits = retrieve(question, top_k)
     prompt = build_prompt(question, hits)
 
     response = ollama.chat(

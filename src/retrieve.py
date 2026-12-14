@@ -12,12 +12,14 @@ def retrieve(question, top_k=3):
     results = collection.query(query_texts=[question], n_results=top_k)
 
     hits = []
-    for text, meta, dist in zip(
+    for chunk_id, text, meta, dist in zip(
+        results["ids"][0],
         results["documents"][0],
         results["metadatas"][0],
         results["distances"][0],
     ):
         hits.append({
+            "id": chunk_id,
             "text": text,
             "source": meta["source"],
             "page": meta["page"],
